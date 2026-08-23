@@ -1,363 +1,2459 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QR Studio Pro</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',sans-serif}
-.transparency-grid{
- background-color:#fff;
- background-image:linear-gradient(45deg,#e9edf3 25%,transparent 25%),
- linear-gradient(-45deg,#e9edf3 25%,transparent 25%),
- linear-gradient(45deg,transparent 75%,#e9edf3 75%),
- linear-gradient(-45deg,transparent 75%,#e9edf3 75%);
- background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0
-}
-#qr-canvas svg{display:block!important;max-width:100%!important;max-height:100%!important}
-input[type=color]{padding:0;border:0}
-input[type=range]{accent-color:#6366f1}
-::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}
-.tab.active{background:#4f46e5;color:#fff}
-.toast{animation:slide .25s ease-out}
-@keyframes slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>QR Studio Pro</title>
+    <meta
+        name="description"
+        content="QR Studio Pro — Create, customize and export beautiful QR codes."
+    >
+    <meta name="theme-color" content="#070b14">
+
+    <!-- QR Studio Pro Favicon -->
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%236366f1'/%3E%3Cstop offset='.55' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Crect x='5' y='5' width='54' height='54' rx='14' fill='url(%23g)' opacity='.2'/%3E%3Cpath d='M16 16h13v13H16zM19 19v7h7v-7zM35 16h13v13H35zM38 19v7h7v-7zM16 35h13v13H16zM19 38v7h7v-7zM36 35h5v5h-5zM43 35h5v5h-5zM36 43h5v5h-5zM43 43h5v5h-5z' fill='white'/%3E%3Cpath d='M29 33c6-9 16-9 20-3-3 7-11 12-20 12' fill='none' stroke='%230ea5e9' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E"
+    >
+
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #6366f1;
+            outline-offset: 2px;
+        }
+
+        .transparency-grid {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(45deg, #e9edf3 25%, transparent 25%),
+                linear-gradient(-45deg, #e9edf3 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #e9edf3 75%),
+                linear-gradient(-45deg, transparent 75%, #e9edf3 75%);
+            background-size: 20px 20px;
+            background-position:
+                0 0,
+                0 10px,
+                10px -10px,
+                -10px 0;
+        }
+
+        #qr-canvas {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qr-canvas svg {
+            display: block !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
+
+        input[type="color"] {
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        input[type="range"] {
+            accent-color: #6366f1;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #6366f1;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+
+        .tab.active {
+            background: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, .25);
+        }
+
+        .toast {
+            animation: toastIn .22s ease-out;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading {
+            pointer-events: none;
+            opacity: .65;
+        }
+
+        .drop-zone {
+            transition: .2s ease;
+        }
+
+        .drop-zone.dragover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, .08);
+        }
+
+        @media (max-width: 640px) {
+            #preview-shell {
+                padding: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body class="min-h-screen bg-[#070b14] text-slate-100 p-3 sm:p-6">
+
 <div class="max-w-7xl mx-auto">
 
-<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-  <div>
-    <div class="flex items-center gap-2 mb-2">
-      <span class="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-[10px] font-extrabold uppercase tracking-[.18em]">QR Generator</span>
-      <span id="save-status" class="text-[10px] text-slate-500">Auto-saved</span>
-    </div>
-    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">QR Studio <span class="text-indigo-400">Pro</span></h1>
-    <p class="text-slate-400 text-sm mt-1">Design, preview, save and export production-ready QR codes.</p>
-  </div>
-  <div class="flex gap-2">
-    <button id="copy-data" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-600 text-sm font-semibold transition">Copy data</button>
-    <button id="reset-all" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-500/50 hover:text-rose-300 text-sm font-semibold transition">Reset</button>
-  </div>
-</header>
-
-<div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-<section class="xl:col-span-7 bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-  <div class="p-5 sm:p-7 space-y-6 max-h-[calc(100vh-150px)] overflow-y-auto">
-
-    <!-- Quick content -->
-    <div>
-      <div class="flex items-center justify-between mb-3">
-        <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Quick content</label>
-        <span id="char-count" class="text-[11px] text-slate-500">0 chars</span>
-      </div>
-      <div class="flex gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 overflow-x-auto">
-        <button class="tab active whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold transition" data-type="url">URL</button>
-        <button class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition" data-type="text">Text</button>
-        <button class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition" data-type="wifi">Wi-Fi</button>
-        <button class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition" data-type="email">Email</button>
-        <button class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition" data-type="phone">Phone</button>
-      </div>
-      <div id="builder" class="mt-3"></div>
-    </div>
-
-    <!-- Design -->
-    <div>
-      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-3">Design</div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-          <label class="block text-xs font-bold text-slate-300 mb-3">Foreground</label>
-          <div class="flex items-center gap-3">
-            <input type="color" id="color-dots" value="#111827" class="w-10 h-10 rounded-lg cursor-pointer">
-            <input id="dot-hex" value="#111827" maxlength="7" class="flex-1 bg-transparent border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500">
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-          <div class="flex justify-between mb-3">
-            <label class="text-xs font-bold text-slate-300">Background</label>
-            <label class="text-[11px] text-indigo-300 flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="bg-transparent"> Transparent
-            </label>
-          </div>
-          <div class="flex items-center gap-3" id="bg-picker-wrap">
-            <input type="color" id="color-bg" value="#ffffff" class="w-10 h-10 rounded-lg cursor-pointer">
-            <input id="bg-hex" value="#ffffff" maxlength="7" class="flex-1 bg-transparent border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500">
-          </div>
-        </div>
+    <!-- HEADER -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
 
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-2">Dot pattern</label>
-          <select id="style-dots" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500">
-            <option value="square">Square</option><option value="rounded">Rounded</option>
-            <option value="dots">Dots</option><option value="classy">Classy</option><option value="extra-rounded">Extra rounded</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-2">Corner style</label>
-          <select id="style-corners" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500">
-            <option value="square">Square</option><option value="extra-rounded">Rounded</option><option value="dot">Dot</option>
-          </select>
+            <div class="flex items-center gap-2 mb-2">
+
+                <span
+                    class="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-[10px] font-extrabold uppercase tracking-[.18em]"
+                >
+                    QR Generator
+                </span>
+
+                <span
+                    id="save-status"
+                    class="text-[10px] text-slate-500"
+                >
+                    Ready
+                </span>
+
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                QR Studio
+                <span class="text-indigo-400">Pro</span>
+            </h1>
+
+            <p class="text-slate-400 text-sm mt-1">
+                Design, preview and export production-ready QR codes.
+            </p>
         </div>
 
-        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-          <div class="flex justify-between mb-2"><label class="text-xs font-bold">Margin</label><span id="margin-val" class="text-xs font-mono text-indigo-300">10px</span></div>
-          <input type="range" id="qr-margin" min="0" max="40" value="10" class="w-full">
+        <div class="flex gap-2">
+
+            <button
+                id="copy-data"
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-600 text-sm font-semibold transition"
+            >
+                Copy data
+            </button>
+
+            <button
+                id="reset-all"
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-500/50 hover:text-rose-300 text-sm font-semibold transition"
+            >
+                Reset
+            </button>
+
         </div>
 
-        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-          <div class="flex justify-between mb-2"><label class="text-xs font-bold">Logo size</label><span id="logo-size-val" class="text-xs font-mono text-indigo-300">35%</span></div>
-          <input type="range" id="logo-size" min="10" max="45" value="35" class="w-full">
-        </div>
-      </div>
+    </header>
+
+    <!-- MAIN -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- CONTROLS -->
+        <section
+            class="xl:col-span-7 bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl"
+        >
+
+            <div
+                class="p-5 sm:p-7 space-y-6 max-h-[calc(100vh-150px)] overflow-y-auto"
+            >
+
+                <!-- CONTENT -->
+                <div>
+
+                    <div class="flex items-center justify-between mb-3">
+
+                        <label
+                            class="text-xs font-extrabold uppercase tracking-wider text-slate-300"
+                        >
+                            Content
+                        </label>
+
+                        <span
+                            id="char-count"
+                            class="text-[11px] text-slate-500"
+                        >
+                            0 chars
+                        </span>
+
+                    </div>
+
+                    <!-- MODE TABS -->
+                    <div
+                        class="flex gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 overflow-x-auto"
+                    >
+
+                        <button
+                            class="tab active whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold transition"
+                            data-type="url"
+                            type="button"
+                        >
+                            URL
+                        </button>
+
+                        <button
+                            class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 transition"
+                            data-type="text"
+                            type="button"
+                        >
+                            Text
+                        </button>
+
+                        <button
+                            class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 transition"
+                            data-type="wifi"
+                            type="button"
+                        >
+                            Wi-Fi
+                        </button>
+
+                        <button
+                            class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 transition"
+                            data-type="email"
+                            type="button"
+                        >
+                            Email
+                        </button>
+
+                        <button
+                            class="tab whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold text-slate-400 transition"
+                            data-type="phone"
+                            type="button"
+                        >
+                            Phone
+                        </button>
+
+                    </div>
+
+                    <div
+                        id="builder"
+                        class="mt-3"
+                    ></div>
+
+                </div>
+
+
+                <!-- DESIGN -->
+                <div>
+
+                    <div
+                        class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-3"
+                    >
+                        Design
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                        <!-- FOREGROUND -->
+                        <div
+                            class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4"
+                        >
+
+                            <label
+                                class="block text-xs font-bold text-slate-300 mb-3"
+                            >
+                                Foreground
+                            </label>
+
+                            <div class="flex items-center gap-3">
+
+                                <input
+                                    type="color"
+                                    id="color-dots"
+                                    value="#111827"
+                                    aria-label="Foreground color"
+                                    class="w-10 h-10 rounded-lg cursor-pointer"
+                                >
+
+                                <input
+                                    id="dot-hex"
+                                    value="#111827"
+                                    maxlength="7"
+                                    spellcheck="false"
+                                    class="flex-1 bg-transparent border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- BACKGROUND -->
+                        <div
+                            class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4"
+                        >
+
+                            <div class="flex justify-between mb-3">
+
+                                <label
+                                    class="text-xs font-bold text-slate-300"
+                                >
+                                    Background
+                                </label>
+
+                                <label
+                                    class="text-[11px] text-indigo-300 flex items-center gap-1.5 cursor-pointer"
+                                >
+
+                                    <input
+                                        type="checkbox"
+                                        id="bg-transparent"
+                                    >
+
+                                    Transparent
+
+                                </label>
+
+                            </div>
+
+                            <div
+                                class="flex items-center gap-3"
+                                id="bg-picker-wrap"
+                            >
+
+                                <input
+                                    type="color"
+                                    id="color-bg"
+                                    value="#ffffff"
+                                    aria-label="Background color"
+                                    class="w-10 h-10 rounded-lg cursor-pointer"
+                                >
+
+                                <input
+                                    id="bg-hex"
+                                    value="#ffffff"
+                                    maxlength="7"
+                                    spellcheck="false"
+                                    class="flex-1 bg-transparent border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-indigo-500"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- DOT STYLE -->
+                        <div>
+
+                            <label
+                                class="block text-xs font-bold text-slate-300 mb-2"
+                            >
+                                Dot pattern
+                            </label>
+
+                            <select
+                                id="style-dots"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500"
+                            >
+                                <option value="square">Square</option>
+                                <option value="rounded">Rounded</option>
+                                <option value="dots">Dots</option>
+                                <option value="classy">Classy</option>
+                                <option value="extra-rounded">Extra rounded</option>
+                            </select>
+
+                        </div>
+
+
+                        <!-- CORNER -->
+                        <div>
+
+                            <label
+                                class="block text-xs font-bold text-slate-300 mb-2"
+                            >
+                                Corner style
+                            </label>
+
+                            <select
+                                id="style-corners"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500"
+                            >
+                                <option value="square">Square</option>
+                                <option value="extra-rounded">Rounded</option>
+                                <option value="dot">Dot</option>
+                            </select>
+
+                        </div>
+
+
+                        <!-- MARGIN -->
+                        <div
+                            class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4"
+                        >
+
+                            <div class="flex justify-between mb-2">
+
+                                <label
+                                    class="text-xs font-bold"
+                                >
+                                    Margin
+                                </label>
+
+                                <span
+                                    id="margin-val"
+                                    class="text-xs font-mono text-indigo-300"
+                                >
+                                    10px
+                                </span>
+
+                            </div>
+
+                            <input
+                                type="range"
+                                id="qr-margin"
+                                min="0"
+                                max="40"
+                                value="10"
+                                class="w-full"
+                            >
+
+                        </div>
+
+
+                        <!-- LOGO SIZE -->
+                        <div
+                            class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4"
+                        >
+
+                            <div class="flex justify-between mb-2">
+
+                                <label
+                                    class="text-xs font-bold"
+                                >
+                                    Logo size
+                                </label>
+
+                                <span
+                                    id="logo-size-val"
+                                    class="text-xs font-mono text-indigo-300"
+                                >
+                                    35%
+                                </span>
+
+                            </div>
+
+                            <input
+                                type="range"
+                                id="logo-size"
+                                min="10"
+                                max="45"
+                                value="35"
+                                class="w-full"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RELIABILITY -->
+                <div>
+
+                    <div
+                        class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-3"
+                    >
+                        Reliability
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                        <div>
+
+                            <label
+                                class="block text-xs font-bold text-slate-300 mb-2"
+                            >
+                                Error correction
+                            </label>
+
+                            <select
+                                id="ecc"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500"
+                            >
+                                <option value="L">L — Low</option>
+                                <option value="M">M — Medium</option>
+                                <option value="Q">Q — Quartile</option>
+                                <option value="H" selected>H — High</option>
+                            </select>
+
+                        </div>
+
+
+                        <div>
+
+                            <label
+                                class="block text-xs font-bold text-slate-300 mb-2"
+                            >
+                                Export size
+                            </label>
+
+                            <select
+                                id="export-size"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500"
+                            >
+                                <option value="512">512 × 512</option>
+                                <option value="1024" selected>1024 × 1024</option>
+                                <option value="2048">2048 × 2048</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LOGO -->
+                <div
+                    id="logo-drop-zone"
+                    class="drop-zone rounded-2xl bg-slate-950/60 border border-slate-800 border-dashed p-4"
+                >
+
+                    <div class="flex items-center justify-between mb-3">
+
+                        <div>
+
+                            <div class="text-xs font-bold">
+                                Center logo
+                            </div>
+
+                            <div class="text-[11px] text-slate-500">
+                                PNG, JPG, WEBP or SVG · Max 2 MB
+                            </div>
+
+                        </div>
+
+                        <button
+                            id="clear-logo"
+                            type="button"
+                            class="hidden text-xs text-rose-400 hover:text-rose-300 font-bold"
+                        >
+                            Remove
+                        </button>
+
+                    </div>
+
+                    <input
+                        type="file"
+                        id="logo-upload"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold cursor-pointer"
+                    >
+
+                </div>
+
+
+                <!-- PRESETS -->
+                <div>
+
+                    <div class="flex items-center justify-between mb-3">
+
+                        <div
+                            class="text-xs font-extrabold uppercase tracking-wider text-slate-300"
+                        >
+                            Presets
+                        </div>
+
+                        <button
+                            id="save-preset"
+                            type="button"
+                            class="text-xs text-indigo-300 hover:text-indigo-200 font-bold"
+                        >
+                            Save current
+                        </button>
+
+                    </div>
+
+                    <div
+                        id="presets"
+                        class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                    ></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREVIEW -->
+        <aside
+            class="xl:col-span-5 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col min-h-[650px]"
+        >
+
+            <div class="flex items-center justify-between">
+
+                <div>
+
+                    <div
+                        class="text-xs font-extrabold uppercase tracking-wider text-slate-400"
+                    >
+                        Live preview
+                    </div>
+
+                    <div
+                        id="preview-status"
+                        class="text-[11px] text-emerald-400 mt-1"
+                    >
+                        Ready to scan
+                    </div>
+
+                </div>
+
+                <button
+                    id="fullscreen-preview"
+                    type="button"
+                    class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold hover:border-slate-700"
+                >
+                    Fullscreen
+                </button>
+
+            </div>
+
+
+            <div class="flex-1 flex items-center justify-center py-6">
+
+                <div
+                    id="preview-shell"
+                    class="transparency-grid rounded-3xl p-5 shadow-2xl border border-slate-700/50"
+                >
+
+                    <div
+                        id="qr-canvas"
+                        class="w-[260px] h-[260px] sm:w-[330px] sm:h-[330px]"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- EXPORT -->
+            <div class="space-y-3">
+
+                <div class="grid grid-cols-2 gap-2">
+
+                    <button
+                        data-export="svg"
+                        type="button"
+                        class="export-btn flex items-center justify-center gap-2 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm shadow-lg shadow-indigo-600/20"
+                    >
+                        SVG
+                        <span class="text-[10px] opacity-70">VECTOR</span>
+                    </button>
+
+                    <button
+                        data-export="png"
+                        type="button"
+                        class="export-btn flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm"
+                    >
+                        PNG
+                        <span class="text-[10px] opacity-60">RASTER</span>
+                    </button>
+
+                    <button
+                        data-export="jpeg"
+                        type="button"
+                        class="export-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm"
+                    >
+                        JPEG
+                    </button>
+
+                    <button
+                        data-export="webp"
+                        type="button"
+                        class="export-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm"
+                    >
+                        WEBP
+                    </button>
+
+                </div>
+
+                <p
+                    id="export-note"
+                    class="text-[11px] text-center text-slate-500"
+                >
+                    SVG is ideal for print. PNG is ideal for sharing.
+                </p>
+
+            </div>
+
+        </aside>
+
     </div>
 
-    <!-- Reliability -->
-    <div>
-      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-3">Reliability</div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-2">Error correction</label>
-          <select id="ecc" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500">
-            <option value="L">L — Low</option><option value="M">M — Medium</option><option value="Q">Q — Quartile</option><option value="H" selected>H — High</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-2">Export size</label>
-          <select id="export-size" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-indigo-500">
-            <option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Logo -->
-    <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-      <div class="flex items-center justify-between mb-3">
-        <div><div class="text-xs font-bold">Center logo</div><div class="text-[11px] text-slate-500">Best with H error correction</div></div>
-        <button id="clear-logo" class="hidden text-xs text-rose-400 hover:text-rose-300 font-bold">Remove</button>
-      </div>
-      <input type="file" id="logo-upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold cursor-pointer">
-    </div>
-
-    <!-- Presets -->
-    <div>
-      <div class="flex items-center justify-between mb-3">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Presets</div>
-        <button id="save-preset" class="text-xs text-indigo-300 hover:text-indigo-200 font-bold">Save current</button>
-      </div>
-      <div id="presets" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-    </div>
-  </div>
-</section>
-
-<!-- Preview -->
-<aside class="xl:col-span-5 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col min-h-[650px]">
-  <div class="flex items-center justify-between">
-    <div><div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Live preview</div><div id="preview-status" class="text-[11px] text-emerald-400 mt-1">Ready to scan</div></div>
-    <button id="fullscreen-preview" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold hover:border-slate-700">Fullscreen</button>
-  </div>
-
-  <div class="flex-1 flex items-center justify-center py-6">
-    <div id="preview-shell" class="transparency-grid rounded-3xl p-5 shadow-2xl border border-slate-700/50">
-      <div id="qr-canvas" class="w-[260px] h-[260px] sm:w-[330px] sm:h-[330px] flex items-center justify-center"></div>
-    </div>
-  </div>
-
-  <div class="space-y-3">
-    <div class="grid grid-cols-2 gap-2">
-      <button data-export="svg" class="export-btn flex items-center justify-center gap-2 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm shadow-lg shadow-indigo-600/20">SVG <span class="text-[10px] opacity-70">VECTOR</span></button>
-      <button data-export="png" class="export-btn flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm">PNG <span class="text-[10px] opacity-60">RASTER</span></button>
-      <button data-export="jpeg" class="export-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm">JPEG</button>
-      <button data-export="webp" class="export-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-sm">WEBP</button>
-    </div>
-    <p id="export-note" class="text-[11px] text-center text-slate-500">SVG is ideal for print. PNG is ideal for sharing.</p>
-  </div>
-</aside>
 </div>
-</div>
 
-<div id="toast-root" class="fixed right-4 bottom-4 z-50 space-y-2"></div>
+
+<!-- TOASTS -->
+<div
+    id="toast-root"
+    class="fixed right-4 bottom-4 z-50 space-y-2"
+></div>
+
 
 <script>
-const PREVIEW_SIZE=330;
-let currentLogo="";
-let activeType="url";
-let saveTimer=null;
+"use strict";
 
-const $=id=>document.getElementById(id);
-const qrCode=new QRCodeStyling({
-  width:PREVIEW_SIZE,height:PREVIEW_SIZE,type:"svg",data:"https://example.com",margin:10,
-  qrOptions:{errorCorrectionLevel:"H"},
-  dotsOptions:{color:"#111827",type:"square"},
-  backgroundOptions:{color:"#ffffff"},
-  cornersSquareOptions:{type:"square"},
-  imageOptions:{crossOrigin:"anonymous",margin:6,imageSize:.35,hideBackgroundDots:true}
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+const STORAGE_KEY = "qrStudioSettingsV3";
+const PRESET_KEY = "qrStudioCustomPreset";
+const MAX_LOGO_SIZE = 2 * 1024 * 1024;
+
+const PREVIEW_SIZE = 330;
+
+let activeType = "url";
+let currentLogo = "";
+let saveTimer = null;
+let isRestoring = false;
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+const $ = (id) => document.getElementById(id);
+
+function toast(message, type = "success") {
+
+    const element = document.createElement("div");
+
+    const base =
+        "toast px-4 py-3 rounded-xl border shadow-2xl text-sm font-semibold";
+
+    const styles =
+        type === "error"
+            ? " bg-rose-950 border-rose-800 text-rose-200"
+            : " bg-slate-900 border-slate-700 text-slate-100";
+
+    element.className = base + styles;
+    element.textContent = message;
+
+    $("toast-root").appendChild(element);
+
+    setTimeout(() => {
+        element.remove();
+    }, 2600);
+}
+
+
+function validHex(value) {
+    return /^#[0-9A-F]{6}$/i.test(value);
+}
+
+
+function escapeWifi(value) {
+
+    return String(value || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/:/g, "\\:")
+        .replace(/"/g, '\\"');
+}
+
+
+function normalizePhone(value) {
+
+    return String(value || "")
+        .trim()
+        .replace(/[^\d+]/g, "");
+}
+
+
+/* =========================================================
+   QR INSTANCE
+========================================================= */
+
+const qrCode = new QRCodeStyling({
+
+    width: PREVIEW_SIZE,
+    height: PREVIEW_SIZE,
+
+    type: "svg",
+
+    data: "https://example.com",
+
+    margin: 10,
+
+    qrOptions: {
+        errorCorrectionLevel: "H"
+    },
+
+    dotsOptions: {
+        color: "#111827",
+        type: "square"
+    },
+
+    backgroundOptions: {
+        color: "#ffffff"
+    },
+
+    cornersSquareOptions: {
+        type: "square"
+    },
+
+    imageOptions: {
+        crossOrigin: "anonymous",
+        margin: 6,
+        imageSize: 0.35,
+        hideBackgroundDots: true
+    }
 });
+
+
 qrCode.append($("qr-canvas"));
 
-function toast(msg,type="ok"){
-  const el=document.createElement("div");
-  el.className=`toast px-4 py-3 rounded-xl border shadow-2xl text-sm font-semibold ${type==="error"?"bg-rose-950 border-rose-800 text-rose-200":"bg-slate-900 border-slate-700 text-slate-100"}`;
-  el.textContent=msg;$("toast-root").appendChild(el);setTimeout(()=>el.remove(),2600);
-}
-function validHex(v){return /^#[0-9A-F]{6}$/i.test(v)}
-function syncColor(colorId,hexId){
-  $(colorId).addEventListener("input",()=>{$(hexId).value=$(colorId).value;updateQR()});
-  $(hexId).addEventListener("change",()=>{
-    let v=$(hexId).value.trim();if(!v.startsWith("#"))v="#"+v;
-    if(validHex(v)){$(colorId).value=v;updateQR()}else{toast("Enter a valid hex color","error");$(hexId).value=$(colorId).value}
-  });
-}
-syncColor("color-dots","dot-hex");syncColor("color-bg","bg-hex");
 
-function builderHTML(type){
- if(type==="url") return `<textarea id="qr-data" rows="3" class="field" placeholder="https://example.com">https://example.com</textarea>`;
- if(type==="text") return `<textarea id="qr-data" rows="3" class="field" placeholder="Type any text..."></textarea>`;
- if(type==="wifi") return `<div class="grid sm:grid-cols-2 gap-2">
-   <input id="wifi-ssid" class="field" placeholder="Wi-Fi name / SSID">
-   <input id="wifi-pass" class="field" placeholder="Password" type="password">
-   <select id="wifi-sec" class="field sm:col-span-2"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select>
- </div>`;
- if(type==="email") return `<div class="grid gap-2">
-   <input id="email-to" class="field" placeholder="recipient@example.com" type="email">
-   <input id="email-subject" class="field" placeholder="Subject">
-   <textarea id="email-body" rows="2" class="field" placeholder="Message"></textarea>
- </div>`;
- return `<input id="phone-number" class="field" placeholder="+91 98765 43210" type="tel">`;
+/* =========================================================
+   CONTENT BUILDER
+========================================================= */
+
+function builderHTML(type) {
+
+    if (type === "url") {
+
+        return `
+            <textarea
+                id="qr-data"
+                rows="3"
+                class="field"
+                placeholder="https://example.com"
+                autocomplete="url"
+            >https://example.com</textarea>
+        `;
+    }
+
+
+    if (type === "text") {
+
+        return `
+            <textarea
+                id="qr-data"
+                rows="3"
+                class="field"
+                placeholder="Type any text..."
+            ></textarea>
+        `;
+    }
+
+
+    if (type === "wifi") {
+
+        return `
+            <div class="grid sm:grid-cols-2 gap-2">
+
+                <input
+                    id="wifi-ssid"
+                    class="field"
+                    placeholder="Wi-Fi name / SSID"
+                    autocomplete="off"
+                >
+
+                <input
+                    id="wifi-pass"
+                    class="field"
+                    placeholder="Password"
+                    type="password"
+                    autocomplete="off"
+                >
+
+                <select
+                    id="wifi-sec"
+                    class="field sm:col-span-2"
+                >
+                    <option value="WPA">WPA / WPA2</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">No password</option>
+                </select>
+
+            </div>
+        `;
+    }
+
+
+    if (type === "email") {
+
+        return `
+            <div class="grid gap-2">
+
+                <input
+                    id="email-to"
+                    class="field"
+                    placeholder="recipient@example.com"
+                    type="email"
+                    autocomplete="email"
+                >
+
+                <input
+                    id="email-subject"
+                    class="field"
+                    placeholder="Subject"
+                >
+
+                <textarea
+                    id="email-body"
+                    rows="3"
+                    class="field"
+                    placeholder="Message"
+                ></textarea>
+
+            </div>
+        `;
+    }
+
+
+    return `
+        <input
+            id="phone-number"
+            class="field"
+            placeholder="+91 98765 43210"
+            type="tel"
+            autocomplete="tel"
+        >
+    `;
 }
-function buildData(){
- if(activeType==="url"||activeType==="text") return $("qr-data")?.value.trim()||" ";
- if(activeType==="wifi"){
-   const s=$("wifi-ssid").value,p=$("wifi-pass").value,t=$("wifi-sec").value;
-   return `WIFI:T:${t};S:${s.replace(/[\\;,:"]/g,m=>"\\\\"+m)};P:${p.replace(/[\\;,:"]/g,m=>"\\\\"+m)};;`;
- }
- if(activeType==="email") return `mailto:${$("email-to").value}?subject=${encodeURIComponent($("email-subject").value)}&body=${encodeURIComponent($("email-body").value)}`;
- return `tel:${$("phone-number").value.replace(/[^+0-9]/g,"")}`;
+
+
+function styleBuilderFields() {
+
+    document
+        .querySelectorAll("#builder .field")
+        .forEach((element) => {
+
+            element.className =
+                "field w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition";
+
+            element.addEventListener("input", updateQR);
+            element.addEventListener("change", updateQR);
+
+        });
 }
-function updateChar(){const e=$("char-count");if(e){const n=buildData().length;e.textContent=`${n} chars`}}
-function updateQR(){
- const transparent=$("bg-transparent").checked;
- const bg=transparent?"transparent":$("color-bg").value;
- const margin=+$("qr-margin").value;
- $("margin-val").textContent=margin+"px";
- $("logo-size-val").textContent=$("logo-size").value+"%";
- $("bg-picker-wrap").classList.toggle("opacity-30",transparent);
- $("bg-picker-wrap").classList.toggle("pointer-events-none",transparent);
- $("preview-status").textContent=buildData().trim()?"Ready to scan":"Enter content";
- qrCode.update({
-   width:PREVIEW_SIZE,height:PREVIEW_SIZE,data:buildData(),margin,
-   qrOptions:{errorCorrectionLevel:$("ecc").value},
-   dotsOptions:{color:$("color-dots").value,type:$("style-dots").value},
-   backgroundOptions:{color:bg},
-   cornersSquareOptions:{type:$("style-corners").value},
-   image:currentLogo||undefined,
-   imageOptions:{crossOrigin:"anonymous",margin:6,imageSize:+$("logo-size").value/100,hideBackgroundDots:true}
- });
- updateChar();scheduleSave();
+
+
+/* =========================================================
+   DATA GENERATION
+========================================================= */
+
+function buildData() {
+
+    if (activeType === "url" || activeType === "text") {
+
+        const element = $("qr-data");
+
+        return element?.value.trim() || "";
+    }
+
+
+    if (activeType === "wifi") {
+
+        const ssid = $("wifi-ssid")?.value || "";
+        const password = $("wifi-pass")?.value || "";
+        const security = $("wifi-sec")?.value || "WPA";
+
+        if (!ssid) {
+            return "";
+        }
+
+        if (security === "nopass") {
+
+            return `WIFI:T:nopass;S:${escapeWifi(ssid)};;`;
+        }
+
+        return (
+            `WIFI:T:${security};` +
+            `S:${escapeWifi(ssid)};` +
+            `P:${escapeWifi(password)};;`
+        );
+    }
+
+
+    if (activeType === "email") {
+
+        const to = $("email-to")?.value.trim() || "";
+        const subject = $("email-subject")?.value || "";
+        const body = $("email-body")?.value || "";
+
+        if (!to && !subject && !body) {
+            return "";
+        }
+
+        const params = new URLSearchParams();
+
+        if (subject) {
+            params.set("subject", subject);
+        }
+
+        if (body) {
+            params.set("body", body);
+        }
+
+        const query = params.toString();
+
+        return `mailto:${to}${query ? "?" + query : ""}`;
+    }
+
+
+    if (activeType === "phone") {
+
+        const phone = normalizePhone(
+            $("phone-number")?.value || ""
+        );
+
+        return phone ? `tel:${phone}` : "";
+    }
+
+
+    return "";
 }
-function scheduleSave(){
- clearTimeout(saveTimer);saveTimer=setTimeout(()=>{localStorage.setItem("qrStudioSettings",JSON.stringify(settings()));$("save-status").textContent="Saved just now";},350);
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+function getState() {
+
+    const state = {
+
+        activeType,
+
+        currentLogo,
+
+        foreground: $("color-dots").value,
+
+        background: $("color-bg").value,
+
+        transparent:
+            $("bg-transparent").checked,
+
+        dotStyle:
+            $("style-dots").value,
+
+        cornerStyle:
+            $("style-corners").value,
+
+        margin:
+            $("qr-margin").value,
+
+        logoSize:
+            $("logo-size").value,
+
+        ecc:
+            $("ecc").value,
+
+        exportSize:
+            $("export-size").value,
+
+        content: {}
+    };
+
+
+    if (activeType === "url" || activeType === "text") {
+
+        state.content.data =
+            $("qr-data")?.value || "";
+    }
+
+
+    if (activeType === "wifi") {
+
+        state.content.ssid =
+            $("wifi-ssid")?.value || "";
+
+        state.content.password =
+            $("wifi-pass")?.value || "";
+
+        state.content.security =
+            $("wifi-sec")?.value || "WPA";
+    }
+
+
+    if (activeType === "email") {
+
+        state.content.to =
+            $("email-to")?.value || "";
+
+        state.content.subject =
+            $("email-subject")?.value || "";
+
+        state.content.body =
+            $("email-body")?.value || "";
+    }
+
+
+    if (activeType === "phone") {
+
+        state.content.phone =
+            $("phone-number")?.value || "";
+    }
+
+
+    return state;
 }
-function settings(){return {
- activeType, currentLogo, dots:$("color-dots").value,bg:$("color-bg").value,transparent:$("bg-transparent").checked,
- dotStyle:$("style-dots").value,cornerStyle:$("style-corners").value,margin:$("qr-margin").value,
- logoSize:$("logo-size").value,ecc:$("ecc").value,exportSize:$("export-size").value,data:buildData()
-}}
-function loadSaved(){
- try{
-  const s=JSON.parse(localStorage.getItem("qrStudioSettings"));if(!s)return;
-  activeType=s.activeType||"url";setType(activeType);
-  $("color-dots").value=s.dots||"#111827";$("dot-hex").value=$("color-dots").value;
-  $("color-bg").value=s.bg||"#ffffff";$("bg-hex").value=$("color-bg").value;
-  $("bg-transparent").checked=!!s.transparent;$("style-dots").value=s.dotStyle||"square";
-  $("style-corners").value=s.cornerStyle||"square";$("qr-margin").value=s.margin??10;
-  $("logo-size").value=s.logoSize??35;$("ecc").value=s.ecc||"H";$("export-size").value=s.exportSize||"1024";
-  currentLogo=s.currentLogo||"";
-  if(currentLogo)$("clear-logo").classList.remove("hidden");
-  if(activeType==="url"||activeType==="text")$("qr-data").value=s.data||"https://example.com";
-  updateQR();
- }catch(e){console.warn(e)}
+
+
+function saveState() {
+
+    if (isRestoring) {
+        return;
+    }
+
+    clearTimeout(saveTimer);
+
+    saveTimer = setTimeout(() => {
+
+        try {
+
+            const state = getState();
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(state)
+            );
+
+            $("save-status").textContent = "Saved";
+
+        } catch (error) {
+
+            console.error("Save error:", error);
+
+            /*
+             * If localStorage quota is exceeded because of a large
+             * embedded logo, retry without the logo.
+             */
+
+            try {
+
+                const state = getState();
+
+                state.currentLogo = "";
+
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify(state)
+                );
+
+                $("save-status").textContent =
+                    "Saved without logo";
+
+            } catch (fallbackError) {
+
+                console.error(
+                    "Fallback save error:",
+                    fallbackError
+                );
+
+                $("save-status").textContent =
+                    "Not saved";
+            }
+
+        }
+
+    }, 400);
 }
-function setType(type){
- activeType=type;
- document.querySelectorAll(".tab").forEach(b=>{
-   b.classList.toggle("active",b.dataset.type===type);
-   b.classList.toggle("text-slate-400",b.dataset.type!==type);
- });
- $("builder").innerHTML=builderHTML(type);
- document.querySelectorAll("#builder .field").forEach(e=>{
-   e.className="field w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition";
-   e.addEventListener("input",updateQR);e.addEventListener("change",updateQR);
- });
- updateQR();
+
+
+/* =========================================================
+   RESTORE STATE
+========================================================= */
+
+function restoreState() {
+
+    let state;
+
+    try {
+
+        const raw =
+            localStorage.getItem(STORAGE_KEY);
+
+        if (!raw) {
+            return false;
+        }
+
+        state = JSON.parse(raw);
+
+    } catch (error) {
+
+        console.warn(
+            "Invalid saved state:",
+            error
+        );
+
+        localStorage.removeItem(STORAGE_KEY);
+
+        return false;
+    }
+
+
+    if (!state || typeof state !== "object") {
+        return false;
+    }
+
+
+    isRestoring = true;
+
+    try {
+
+        setType(
+            state.activeType || "url",
+            false
+        );
+
+
+        $("color-dots").value =
+            validHex(state.foreground)
+                ? state.foreground
+                : "#111827";
+
+        $("dot-hex").value =
+            $("color-dots").value;
+
+
+        $("color-bg").value =
+            validHex(state.background)
+                ? state.background
+                : "#ffffff";
+
+        $("bg-hex").value =
+            $("color-bg").value;
+
+
+        $("bg-transparent").checked =
+            Boolean(state.transparent);
+
+
+        $("style-dots").value =
+            state.dotStyle || "square";
+
+
+        $("style-corners").value =
+            state.cornerStyle || "square";
+
+
+        $("qr-margin").value =
+            Number.isFinite(Number(state.margin))
+                ? Number(state.margin)
+                : 10;
+
+
+        $("logo-size").value =
+            Number.isFinite(Number(state.logoSize))
+                ? Number(state.logoSize)
+                : 35;
+
+
+        $("ecc").value =
+            ["L", "M", "Q", "H"].includes(state.ecc)
+                ? state.ecc
+                : "H";
+
+
+        $("export-size").value =
+            ["512", "1024", "2048"].includes(
+                String(state.exportSize)
+            )
+                ? String(state.exportSize)
+                : "1024";
+
+
+        currentLogo =
+            typeof state.currentLogo === "string"
+                ? state.currentLogo
+                : "";
+
+
+        if (currentLogo) {
+
+            $("clear-logo")
+                .classList
+                .remove("hidden");
+        }
+
+
+        const content =
+            state.content || {};
+
+
+        if (
+            activeType === "url" ||
+            activeType === "text"
+        ) {
+
+            $("qr-data").value =
+                content.data || "";
+        }
+
+
+        if (activeType === "wifi") {
+
+            $("wifi-ssid").value =
+                content.ssid || "";
+
+            $("wifi-pass").value =
+                content.password || "";
+
+            $("wifi-sec").value =
+                ["WPA", "WEP", "nopass"]
+                    .includes(content.security)
+                    ? content.security
+                    : "WPA";
+        }
+
+
+        if (activeType === "email") {
+
+            $("email-to").value =
+                content.to || "";
+
+            $("email-subject").value =
+                content.subject || "";
+
+            $("email-body").value =
+                content.body || "";
+        }
+
+
+        if (activeType === "phone") {
+
+            $("phone-number").value =
+                content.phone || "";
+        }
+
+    } finally {
+
+        isRestoring = false;
+    }
+
+
+    updateQR(false);
+
+    return true;
 }
-async function downloadQR(format){
- const transparent=$("bg-transparent").checked;
- if(format==="jpeg"&&transparent){toast("JPEG cannot contain transparency","error");return}
- const size=+$("export-size").value;
- const original={width:PREVIEW_SIZE,height:PREVIEW_SIZE};
- try{
-   $("export-note").textContent=`Preparing ${size}×${size} ${format.toUpperCase()}…`;
-   qrCode.update({width:size,height:size});
-   await new Promise(r=>setTimeout(r,80));
-   await qrCode.download({name:"qr-studio-pro",extension:format});
-   toast(`${format.toUpperCase()} exported`);
- }catch(err){console.error(err);toast("Export failed. Try again.","error")}
- finally{
-   qrCode.update(original);
-   $("export-note").textContent="SVG is ideal for print. PNG is ideal for sharing.";
- }
+
+
+/* =========================================================
+   TYPE SWITCHING
+========================================================= */
+
+function setType(type, shouldUpdate = true) {
+
+    activeType = type;
+
+
+    document
+        .querySelectorAll(".tab")
+        .forEach((button) => {
+
+            const active =
+                button.dataset.type === type;
+
+            button.classList.toggle(
+                "active",
+                active
+            );
+
+            button.classList.toggle(
+                "text-slate-400",
+                !active
+            );
+
+        });
+
+
+    $("builder").innerHTML =
+        builderHTML(type);
+
+
+    styleBuilderFields();
+
+
+    if (shouldUpdate) {
+        updateQR();
+    }
 }
-async function copyData(){
- try{await navigator.clipboard.writeText(buildData());toast("QR data copied")}
- catch(e){toast("Clipboard permission denied","error")}
+
+
+/* =========================================================
+   QR UPDATE
+========================================================= */
+
+function updateQR(shouldSave = true) {
+
+    const transparent =
+        $("bg-transparent").checked;
+
+    const background =
+        transparent
+            ? "transparent"
+            : $("color-bg").value;
+
+    const foreground =
+        $("color-dots").value;
+
+    const margin =
+        Number($("qr-margin").value);
+
+
+    $("margin-val").textContent =
+        `${margin}px`;
+
+    $("logo-size-val").textContent =
+        `${$("logo-size").value}%`;
+
+
+    $("bg-picker-wrap")
+        .classList
+        .toggle(
+            "opacity-30",
+            transparent
+        );
+
+    $("bg-picker-wrap")
+        .classList
+        .toggle(
+            "pointer-events-none",
+            transparent
+        );
+
+
+    const data = buildData();
+
+
+    $("char-count").textContent =
+        `${data.length} chars`;
+
+
+    $("preview-status").textContent =
+        data
+            ? "Ready to scan"
+            : "Enter content";
+
+
+    $("preview-status").className =
+        data
+            ? "text-[11px] text-emerald-400 mt-1"
+            : "text-[11px] text-amber-400 mt-1";
+
+
+    try {
+
+        qrCode.update({
+
+            width: PREVIEW_SIZE,
+            height: PREVIEW_SIZE,
+
+            data: data || " ",
+
+            margin,
+
+            qrOptions: {
+                errorCorrectionLevel:
+                    $("ecc").value
+            },
+
+            dotsOptions: {
+                color: foreground,
+                type: $("style-dots").value
+            },
+
+            backgroundOptions: {
+                color: background
+            },
+
+            cornersSquareOptions: {
+                type: $("style-corners").value
+            },
+
+            image:
+                currentLogo || undefined,
+
+            imageOptions: {
+
+                crossOrigin: "anonymous",
+
+                margin: 6,
+
+                imageSize:
+                    Number($("logo-size").value) / 100,
+
+                hideBackgroundDots: true
+            }
+        });
+
+    } catch (error) {
+
+        console.error(
+            "QR update error:",
+            error
+        );
+
+        toast(
+            "Unable to update QR code.",
+            "error"
+        );
+    }
+
+
+    if (shouldSave) {
+        saveState();
+    }
 }
-function resetAll(){
- localStorage.removeItem("qrStudioSettings");currentLogo="";$("clear-logo").classList.add("hidden");
- setType("url");$("qr-data").value="https://example.com";$("color-dots").value="#111827";$("dot-hex").value="#111827";
- $("color-bg").value="#ffffff";$("bg-hex").value="#ffffff";$("bg-transparent").checked=false;
- $("style-dots").value="square";$("style-corners").value="square";$("qr-margin").value=10;$("logo-size").value=35;
- $("ecc").value="H";$("export-size").value="1024";$("logo-upload").value="";updateQR();toast("Reset complete");
+
+
+/* =========================================================
+   COLOR CONTROLS
+========================================================= */
+
+function setupColorSync(
+    colorId,
+    hexId
+) {
+
+    const color =
+        $(colorId);
+
+    const hex =
+        $(hexId);
+
+
+    color.addEventListener(
+        "input",
+        () => {
+
+            hex.value =
+                color.value.toUpperCase();
+
+            updateQR();
+        }
+    );
+
+
+    function applyHex() {
+
+        let value =
+            hex.value
+                .trim()
+                .toUpperCase();
+
+
+        if (!value.startsWith("#")) {
+            value = "#" + value;
+        }
+
+
+        if (!validHex(value)) {
+
+            toast(
+                "Enter a valid hex color.",
+                "error"
+            );
+
+            hex.value =
+                color.value.toUpperCase();
+
+            return;
+        }
+
+
+        color.value =
+            value;
+
+        hex.value =
+            value;
+
+        updateQR();
+    }
+
+
+    hex.addEventListener(
+        "change",
+        applyHex
+    );
+
+
+    hex.addEventListener(
+        "keydown",
+        (event) => {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                applyHex();
+            }
+        }
+    );
 }
-const presetData={
- "Midnight":{dots:"#ffffff",bg:"#111827",dotStyle:"rounded",cornerStyle:"extra-rounded"},
- "Classic":{dots:"#111827",bg:"#ffffff",dotStyle:"square",cornerStyle:"square"},
- "Soft":{dots:"#4f46e5",bg:"#f8fafc",dotStyle:"dots",cornerStyle:"extra-rounded"},
- "Print":{dots:"#000000",bg:"#ffffff",dotStyle:"square",cornerStyle:"square"}
+
+
+setupColorSync(
+    "color-dots",
+    "dot-hex"
+);
+
+setupColorSync(
+    "color-bg",
+    "bg-hex"
+);
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+function loadLogoFile(file) {
+
+    if (!file) {
+        return;
+    }
+
+
+    const allowedTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/svg+xml"
+    ];
+
+
+    if (!allowedTypes.includes(file.type)) {
+
+        toast(
+            "Unsupported logo format.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (file.size > MAX_LOGO_SIZE) {
+
+        toast(
+            "Logo must be smaller than 2 MB.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload = (event) => {
+
+        currentLogo =
+            event.target.result;
+
+        $("clear-logo")
+            .classList
+            .remove("hidden");
+
+        updateQR();
+
+        toast(
+            "Logo added."
+        );
+    };
+
+
+    reader.onerror = () => {
+
+        toast(
+            "Unable to read logo.",
+            "error"
+        );
+    };
+
+
+    reader.readAsDataURL(file);
+}
+
+
+$("logo-upload")
+    .addEventListener(
+        "change",
+        (event) => {
+
+            loadLogoFile(
+                event.target.files[0]
+            );
+        }
+    );
+
+
+$("clear-logo")
+    .addEventListener(
+        "click",
+        () => {
+
+            currentLogo = "";
+
+            $("logo-upload").value = "";
+
+            $("clear-logo")
+                .classList
+                .add("hidden");
+
+            updateQR();
+
+            toast(
+                "Logo removed."
+            );
+        }
+    );
+
+
+/* Drag & Drop */
+
+const dropZone =
+    $("logo-drop-zone");
+
+
+dropZone.addEventListener(
+    "dragover",
+    (event) => {
+
+        event.preventDefault();
+
+        dropZone.classList.add(
+            "dragover"
+        );
+    }
+);
+
+
+dropZone.addEventListener(
+    "dragleave",
+    () => {
+
+        dropZone.classList.remove(
+            "dragover"
+        );
+    }
+);
+
+
+dropZone.addEventListener(
+    "drop",
+    (event) => {
+
+        event.preventDefault();
+
+        dropZone.classList.remove(
+            "dragover"
+        );
+
+        const file =
+            event.dataTransfer.files[0];
+
+        loadLogoFile(file);
+    }
+);
+
+
+/* =========================================================
+   EXPORT
+========================================================= */
+
+async function downloadQR(format) {
+
+    const transparent =
+        $("bg-transparent").checked;
+
+
+    if (
+        format === "jpeg" &&
+        transparent
+    ) {
+
+        toast(
+            "JPEG does not support transparency.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    const data =
+        buildData();
+
+
+    if (!data) {
+
+        toast(
+            "Enter some content before exporting.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    const size =
+        Number($("export-size").value);
+
+
+    const buttons =
+        document.querySelectorAll(
+            ".export-btn"
+        );
+
+
+    buttons.forEach((button) => {
+        button.classList.add(
+            "loading"
+        );
+    });
+
+
+    $("export-note").textContent =
+        `Preparing ${size}×${size} ${format.toUpperCase()}...`;
+
+
+    try {
+
+        qrCode.update({
+
+            width: size,
+
+            height: size,
+
+            data
+        });
+
+
+        /*
+         * Give the renderer time to update before
+         * triggering the download.
+         */
+
+        await new Promise(
+            (resolve) =>
+                requestAnimationFrame(
+                    () => requestAnimationFrame(resolve)
+                )
+        );
+
+
+        await qrCode.download({
+
+            name: "qr-studio-pro",
+
+            extension: format
+        });
+
+
+        toast(
+            `${format.toUpperCase()} exported successfully.`
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Export error:",
+            error
+        );
+
+        toast(
+            "Export failed. Please try again.",
+            "error"
+        );
+
+    } finally {
+
+        /*
+         * Always restore preview size.
+         */
+
+        qrCode.update({
+
+            width: PREVIEW_SIZE,
+
+            height: PREVIEW_SIZE,
+
+            data: data || " "
+        });
+
+
+        buttons.forEach((button) => {
+            button.classList.remove(
+                "loading"
+            );
+        });
+
+
+        $("export-note").textContent =
+            "SVG is ideal for print. PNG is ideal for sharing.";
+    }
+}
+
+
+/* =========================================================
+   COPY
+========================================================= */
+
+async function copyData() {
+
+    const data =
+        buildData();
+
+
+    if (!data) {
+
+        toast(
+            "Nothing to copy.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    try {
+
+        await navigator.clipboard.writeText(
+            data
+        );
+
+        toast(
+            "QR data copied."
+        );
+
+    } catch (error) {
+
+        /*
+         * Fallback for browsers where clipboard
+         * permission is unavailable.
+         */
+
+        try {
+
+            const textarea =
+                document.createElement(
+                    "textarea"
+                );
+
+            textarea.value = data;
+
+            textarea.style.position =
+                "fixed";
+
+            textarea.style.opacity = "0";
+
+            document.body.appendChild(
+                textarea
+            );
+
+            textarea.select();
+
+            document.execCommand(
+                "copy"
+            );
+
+            textarea.remove();
+
+            toast(
+                "QR data copied."
+            );
+
+        } catch (fallbackError) {
+
+            toast(
+                "Unable to copy data.",
+                "error"
+            );
+        }
+    }
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetAll() {
+
+    clearTimeout(saveTimer);
+
+    localStorage.removeItem(
+        STORAGE_KEY
+    );
+
+
+    isRestoring = true;
+
+
+    try {
+
+        activeType = "url";
+
+        currentLogo = "";
+
+        setType(
+            "url",
+            false
+        );
+
+
+        $("qr-data").value =
+            "https://example.com";
+
+
+        $("color-dots").value =
+            "#111827";
+
+        $("dot-hex").value =
+            "#111827";
+
+
+        $("color-bg").value =
+            "#ffffff";
+
+        $("bg-hex").value =
+            "#ffffff";
+
+
+        $("bg-transparent").checked =
+            false;
+
+
+        $("style-dots").value =
+            "square";
+
+
+        $("style-corners").value =
+            "square";
+
+
+        $("qr-margin").value =
+            10;
+
+
+        $("logo-size").value =
+            35;
+
+
+        $("ecc").value =
+            "H";
+
+
+        $("export-size").value =
+            "1024";
+
+
+        $("logo-upload").value =
+            "";
+
+
+        $("clear-logo")
+            .classList
+            .add("hidden");
+
+    } finally {
+
+        isRestoring = false;
+    }
+
+
+    updateQR(false);
+
+    $("save-status").textContent =
+        "Reset";
+
+
+    toast(
+        "Settings reset."
+    );
+}
+
+
+/* =========================================================
+   PRESETS
+========================================================= */
+
+const presetData = {
+
+    Classic: {
+        foreground: "#111827",
+        background: "#ffffff",
+        dotStyle: "square",
+        cornerStyle: "square"
+    },
+
+    Midnight: {
+        foreground: "#ffffff",
+        background: "#111827",
+        dotStyle: "rounded",
+        cornerStyle: "extra-rounded"
+    },
+
+    Soft: {
+        foreground: "#4f46e5",
+        background: "#f8fafc",
+        dotStyle: "dots",
+        cornerStyle: "extra-rounded"
+    },
+
+    Print: {
+        foreground: "#000000",
+        background: "#ffffff",
+        dotStyle: "square",
+        cornerStyle: "square"
+    }
 };
-function applyPreset(name){
- const p=presetData[name];$("color-dots").value=p.dots;$("dot-hex").value=p.dots;$("color-bg").value=p.bg;$("bg-hex").value=p.bg;
- $("bg-transparent").checked=false;$("style-dots").value=p.dotStyle;$("style-corners").value=p.cornerStyle;updateQR();toast(`${name} preset applied`);
+
+
+function applyPreset(name) {
+
+    const preset =
+        presetData[name];
+
+
+    if (!preset) {
+        return;
+    }
+
+
+    $("color-dots").value =
+        preset.foreground;
+
+    $("dot-hex").value =
+        preset.foreground;
+
+
+    $("color-bg").value =
+        preset.background;
+
+    $("bg-hex").value =
+        preset.background;
+
+
+    $("bg-transparent").checked =
+        false;
+
+
+    $("style-dots").value =
+        preset.dotStyle;
+
+
+    $("style-corners").value =
+        preset.cornerStyle;
+
+
+    updateQR();
+
+    toast(
+        `${name} preset applied.`
+    );
 }
-function renderPresets(){
- $("presets").innerHTML=Object.keys(presetData).map(n=>`<button data-preset="${n}" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 text-xs font-bold text-slate-300">${n}</button>`).join("");
- document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+
+
+function renderPresets() {
+
+    const container =
+        $("presets");
+
+
+    container.innerHTML = "";
+
+
+    Object.keys(presetData)
+        .forEach((name) => {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type = "button";
+
+            button.textContent =
+                name;
+
+            button.className =
+                "p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 text-xs font-bold text-slate-300 transition";
+
+
+            button.addEventListener(
+                "click",
+                () => applyPreset(name)
+            );
+
+
+            container.appendChild(
+                button
+            );
+        });
 }
-$("builder").addEventListener("input",updateQR);
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setType(b.dataset.type));
-["bg-transparent","style-dots","style-corners","qr-margin","logo-size","ecc","export-size"].forEach(id=>$(id).addEventListener("input",updateQR));
-$("copy-data").onclick=copyData;$("reset-all").onclick=resetAll;
-document.querySelectorAll(".export-btn").forEach(b=>b.onclick=()=>downloadQR(b.dataset.export));
-$("logo-upload").addEventListener("change",e=>{
- const f=e.target.files[0];if(!f)return;
- if(f.size>2*1024*1024){toast("Logo must be under 2 MB","error");e.target.value="";return}
- const r=new FileReader();r.onload=ev=>{currentLogo=ev.target.result;$("clear-logo").classList.remove("hidden");updateQR()};r.readAsDataURL(f);
+
+
+/* =========================================================
+   CUSTOM PRESET
+========================================================= */
+
+$("save-preset")
+    .addEventListener(
+        "click",
+        () => {
+
+            try {
+
+                localStorage.setItem(
+                    PRESET_KEY,
+                    JSON.stringify(
+                        getState()
+                    )
+                );
+
+                toast(
+                    "Current design saved."
+                );
+
+            } catch (error) {
+
+                toast(
+                    "Unable to save preset.",
+                    "error"
+                );
+            }
+        }
+    );
+
+
+/* =========================================================
+   FORM EVENTS
+========================================================= */
+
+$("copy-data")
+    .addEventListener(
+        "click",
+        copyData
+    );
+
+
+$("reset-all")
+    .addEventListener(
+        "click",
+        resetAll
+    );
+
+
+document
+    .querySelectorAll(".tab")
+    .forEach((button) => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                setType(
+                    button.dataset.type
+                );
+            }
+        );
+    });
+
+
+[
+    "bg-transparent",
+    "style-dots",
+    "style-corners",
+    "qr-margin",
+    "logo-size",
+    "ecc",
+    "export-size"
+].forEach((id) => {
+
+    $(id).addEventListener(
+        "input",
+        updateQR
+    );
+
+    $(id).addEventListener(
+        "change",
+        updateQR
+    );
 });
-$("clear-logo").onclick=()=>{currentLogo="";$("logo-upload").value="";$("clear-logo").classList.add("hidden");updateQR()};
-$("save-preset").onclick=()=>{localStorage.setItem("qrStudioCustomPreset",JSON.stringify(settings()));toast("Current design saved")};
-$("fullscreen-preview").onclick=()=>{
- const el=$("preview-shell");if(el.requestFullscreen)el.requestFullscreen();
-};
-renderPresets();setType("url");loadSaved();
+
+
+document
+    .querySelectorAll(".export-btn")
+    .forEach((button) => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                downloadQR(
+                    button.dataset.export
+                );
+            }
+        );
+    });
+
+
+/* =========================================================
+   FULLSCREEN
+========================================================= */
+
+$("fullscreen-preview")
+    .addEventListener(
+        "click",
+        async () => {
+
+            const element =
+                $("preview-shell");
+
+
+            try {
+
+                if (
+                    !document.fullscreenElement
+                ) {
+
+                    if (
+                        element.requestFullscreen
+                    ) {
+
+                        await element.requestFullscreen();
+
+                    } else {
+
+                        toast(
+                            "Fullscreen is not supported.",
+                            "error"
+                        );
+                    }
+
+                } else {
+
+                    await document.exitFullscreen();
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    "Fullscreen error:",
+                    error
+                );
+
+                toast(
+                    "Fullscreen unavailable.",
+                    "error"
+                );
+            }
+        }
+    );
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+renderPresets();
+
+
+const restored =
+    restoreState();
+
+
+if (!restored) {
+
+    setType(
+        "url",
+        false
+    );
+
+    $("qr-data").value =
+        "https://example.com";
+
+    updateQR(false);
+}
+
+
+$("save-status").textContent =
+    restored
+        ? "Restored"
+        : "Ready";
+
 </script>
+
 </body>
 </html>
